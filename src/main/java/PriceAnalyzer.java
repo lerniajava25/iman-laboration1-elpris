@@ -1,4 +1,6 @@
+import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -140,5 +142,122 @@ public class PriceAnalyzer {
                     price.getOrePerKWh()
             );
         }
+    }
+
+    public void showBestFourHours(List<HourlyPrice> hourlyPrices) {
+
+        if (hourlyPrices == null || hourlyPrices.size() < 4) {
+            System.out.println(
+                    "Det finns inte tillräckligt med priser för att hitta 4 sammanhängande timmar."
+            );
+            return;
+        }
+
+        List<HourlyPrice> chronologicalPrices =
+                new ArrayList<>(hourlyPrices);
+
+        chronologicalPrices.sort(
+                Comparator.comparing(HourlyPrice::getStart)
+        );
+
+        double lowestSum =
+                Double.POSITIVE_INFINITY;
+
+        int bestStartIndex = -1;
+
+        for (int i = 0; i <= chronologicalPrices.size() - 4; i++) {
+
+            boolean consecutive = true;
+
+            for (int j = i; j < i + 3; j++) {
+
+                OffsetDateTime current =
+                        chronologicalPrices.get(j).getStart();
+
+                OffsetDateTime next =
+                        chronologicalPrices.get(j + 1).getStart();
+
+                long minutesBetween =
+                        Duration.between(
+                                current.toInstant(),
+                                next.toInstant()
+                        ).toMinutes();
+
+                if (minutesBetween != 60) {
+                    consecutive = false;
+                    break;
+                }
+            }
+
+            if (!consecutive) {
+                continue;
+            }
+
+            double sum = 0.0;
+
+            for (int j = i; j < i + 4; j++) {
+                sum += chronologicalPrices
+                        .get(j)
+                        .getOrePerKWh();
+            }
+
+            if (sum < lowestSum) {
+                lowestSum = sum;
+                bestStartIndex = i;
+            }
+        }
+
+        if (bestStartIndex == -1) {
+            System.out.println(
+                    "Det gick inte att hitta 4 sammanhängande timmar."
+            );
+            return;
+        }
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("HH:mm");
+
+        OffsetDateTime periodStart =
+                chronologicalPrices
+                        .get(bestStartIndex)
+                        .getStart();
+
+        OffsetDateTime periodEnd =
+                chronologicalPrices
+                        .get(bestStartIndex + 3)
+                        .getStart()
+                        .plusHours(1);
+
+        System.out.println();
+        System.out.println("Bästa laddningstid (4h sammanhängande)");
+        System.out.println("=====================================");
+
+        System.out.printf(
+                "Period: %s-%s%n",
+                periodStart.format(formatter),
+                periodEnd.format(formatter)
+        );
+
+        for (int i = bestStartIndex; i < bestStartIndex + 4; i++) {
+
+            HourlyPrice price =
+                    chronologicalPrices.get(i);
+
+            System.out.printf(
+                    "%s : %.2f öre/kWh%n",
+                    price.getTimeLabel(),
+                    price.getOrePerKWh()
+            );
+        }
+
+        System.out.printf(
+                "Summa av timpriser: %.2f öre/kWh%n",
+                lowestSum
+        );
+
+        System.out.printf(
+                "Medelpris under perioden: %.2f öre/kWh%n",
+                lowestSum / 4.0
+        );
     }
 }
