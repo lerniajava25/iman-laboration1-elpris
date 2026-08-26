@@ -111,4 +111,34 @@ public class PriceAnalyzer {
                 averagePrice * 100.0
         );
     }
+
+    public void showSortedPrices(List<HourlyPrice> hourlyPrices) {
+
+        if (hourlyPrices == null || hourlyPrices.isEmpty()) {
+            System.out.println("Det finns inga priser att sortera.");
+            return;
+        }
+
+        List<HourlyPrice> sortedPrices =
+                new ArrayList<>(hourlyPrices);
+
+        sortedPrices.sort(
+                Comparator.comparingDouble(
+                        HourlyPrice::getSekPerKWh
+                )
+        );
+
+        System.out.println();
+        System.out.println("Priser från lägst till högst");
+        System.out.println("===========================");
+
+        for (HourlyPrice price : sortedPrices) {
+
+            System.out.printf(
+                    "%s : %.2f öre/kWh%n",
+                    price.getTimeLabel(),
+                    price.getOrePerKWh()
+            );
+        }
+    }
 }
