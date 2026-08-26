@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -16,7 +17,9 @@ public class ApiService {
             "https://www.elprisetjustnu.se/api/v1/prices";
 
     private final HttpClient httpClient =
-            HttpClient.newHttpClient();
+            HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(10))
+                    .build();
 
     private final ObjectMapper objectMapper =
             new ObjectMapper();
@@ -42,6 +45,7 @@ public class ApiService {
         HttpRequest request =
                 HttpRequest.newBuilder()
                         .uri(URI.create(url))
+                        .timeout(Duration.ofSeconds(15))
                         .GET()
                         .build();
 
@@ -54,6 +58,7 @@ public class ApiService {
                 );
 
         if (response.statusCode() != 200) {
+
             throw new IOException(
                     "API-anropet misslyckades. HTTP-status: "
                             + response.statusCode()
