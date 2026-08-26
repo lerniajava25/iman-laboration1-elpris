@@ -58,4 +58,57 @@ public class PriceAnalyzer {
 
         return hourlyPrices;
     }
+
+    public void showStatistics(List<HourlyPrice> hourlyPrices) {
+
+        if (hourlyPrices == null || hourlyPrices.isEmpty()) {
+            System.out.println("Det finns inga priser att analysera.");
+            return;
+        }
+
+        HourlyPrice minPrice =
+                hourlyPrices.stream()
+                        .min(
+                                Comparator.comparingDouble(
+                                        HourlyPrice::getSekPerKWh
+                                )
+                        )
+                        .orElseThrow();
+
+        HourlyPrice maxPrice =
+                hourlyPrices.stream()
+                        .max(
+                                Comparator.comparingDouble(
+                                        HourlyPrice::getSekPerKWh
+                                )
+                        )
+                        .orElseThrow();
+
+        double averagePrice =
+                hourlyPrices.stream()
+                        .mapToDouble(HourlyPrice::getSekPerKWh)
+                        .average()
+                        .orElse(0.0);
+
+        System.out.println();
+        System.out.println("Min, Max och Medelpris");
+        System.out.println("====================");
+
+        System.out.printf(
+                "Lägsta pris: %.2f öre/kWh (%s)%n",
+                minPrice.getOrePerKWh(),
+                minPrice.getTimeLabel()
+        );
+
+        System.out.printf(
+                "Högsta pris: %.2f öre/kWh (%s)%n",
+                maxPrice.getOrePerKWh(),
+                maxPrice.getTimeLabel()
+        );
+
+        System.out.printf(
+                "Medelpris: %.2f öre/kWh%n",
+                averagePrice * 100.0
+        );
+    }
 }
