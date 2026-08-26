@@ -29,13 +29,24 @@ public class ApiService {
             String area
     ) throws IOException, InterruptedException {
 
+        String normalizedArea =
+                area == null
+                        ? ""
+                        : area.trim().toUpperCase();
+
+        if (!normalizedArea.matches("SE[1-4]")) {
+            throw new IllegalArgumentException(
+                    "Ogiltigt elområde. Tillåtna värden är SE1, SE2, SE3 och SE4."
+            );
+        }
+
         String url = String.format(
                 "%s/%d/%02d-%02d_%s.json",
                 BASE_URL,
                 date.getYear(),
                 date.getMonthValue(),
                 date.getDayOfMonth(),
-                area
+                normalizedArea
         );
 
         System.out.println(
@@ -58,7 +69,6 @@ public class ApiService {
                 );
 
         if (response.statusCode() != 200) {
-
             throw new IOException(
                     "API-anropet misslyckades. HTTP-status: "
                             + response.statusCode()
